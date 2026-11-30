@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Surakshit Drive Dashboard</title>
+    <link rel="stylesheet" href="style.css">
+
+    <style>
+        #fileList li {
+            list-style: none;
+            margin-bottom: 10px;
+        }
+
+        .file-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #1e2a38;
+            padding: 10px;
+            border-radius: 8px;
+        }
+
+        .file-actions button {
+            margin-left: 8px;
+        }
+
+        .delete-btn {
+            background: #ff4d4d;
+            color: white;
+            border: none;
+            padding: 6px 10px;
+            border-radius: 5px;
+        }
+
+        /* 🔐 MODAL */
+        #passModal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-box {
+            background: #1e293b;
+            padding: 25px;
+            border-radius: 12px;
+            text-align: center;
+            width: 300px;
+        }
+
+        .modal-box button {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 8px;
+            background: #00d4ff;
+            cursor: pointer;
+        }
+    </style>
+</head>
+
+<body>
+
+<nav>
+    <h2>Surakshit Drive Dashboard</h2>
+    <div>
+        <a href="/dashboard">Dashboard</a>
+        <a href="/logout">Logout</a>
+    </div>
+</nav>
+
+<div class="container">
+    <h1>Welcome, <span id="username">User</span>!</h1>
+
+    <!-- Profile -->
+    <div class="card">
+        <h3>Profile Info</h3>
+        <p>Name: <span id="profileName">Loading...</span></p>
+        <p>Email: <span id="profileEmail">Loading...</span></p>
+    </div>
+
+    <div class="feature-cards">
+
+        <!-- Upload -->
+        <div class="card">
+            <h3>Upload File</h3>
+            <form id="uploadForm">
+                <input type="file" id="fileInput" required><br><br>
+
+                <button type="button" id="voiceBtn">🎤 Speak Passphrase</button>
+                <div>Recognized Passphrase: <span id="recognizedPass">—</span></div><br>
+
+                <button type="submit">Upload & Encrypt</button>
+            </form>
+        </div>
+
+        <!-- Files -->
+        <div class="card">
+            <h3>Your Files</h3>
+            <ul id="fileList"></ul>
+        </div>
+
+    </div>
+</div>
+
+<!-- 🔐 MODAL -->
+<div id="passModal">
+  <div class="modal-box">
+    <h3>Speak Passphrase</h3>
+
+    <p id="modalStatus">Click below and speak...</p><br>
+
+    <button onclick="startVoiceAndDownload()">🎤 Speak & Download</button><br><br>
+
+    <button onclick="closeModal()">Cancel</button>
+  </div>
+</div>
+
+<script>
+
+// USER DATA
+fetch('/get-user-data')
+.then(res => res.json())
+.then(data => {
+    document.getElementById('username').innerText = data.username;
+    document.getElementById('profileName').innerText = data.username;
+    document.getElementById('profileEmail').innerText = data.email;
+});
+
+// 🎤 VOICE (UPLOAD)
+let lastPass = '';
+
+document.getElementById('voiceBtn').onclick = () => {
+    const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    if (!Recognition) {
+        alert('Voice not supported');
+        return;
+    }
+
+    const rec = new Recognition();
+    rec.start();
+
+    document.getElementById('recognizedPass').innerText = 'Listening...';
+
+    rec.onresult = e => {
+        lastPass = e.results[0][0].transcript.trim();
+        document.getElementById('recognizedPass').innerText = lastPass;
+    };
+};
+
+// 📤 UPLOAD
+document.getElementById('uploadForm').onsubmit = async (e) => {
+    e.preventDefault();
+
+    const file = document.getElementById('fileInput').files[0];
+
+    if (!file) return alert('Select file');
+
+    if (!lastPass) lastPass = prompt('Enter passphrase');
+
+    const formData = new FormData();
+    formData.append('file', file);
+    formData.append('passphrase', lastPass);
+
+    const res = await fetch('/upload', {
+        method: 'POST',
+        body: formData
+    });
+
+    const data = await res.json();
+
+    if (data.success) {
+        alert('Uploaded ✅');
+        loadFiles();
+    }
+};
+
+// 📂 LOAD FILES
+async function loadFiles() {
+    const res = await fetch('/files');
+    const files = await res.json();
+
+    const list = document.getElementById('fileList');
+    list.innerHTML = '';
+
+    files.forEach(f => {
+        const li = document.createElement('li');
+
+        li.innerHTML = `
+            <div class="file-item">
+                <span>${f.originalName}</span>
+
+                <div class="file-actions">
+                    <button onclick="openModal('${f.id}')">Download</button>
+                    <button class="delete-btn" onclick="deleteFile('${f.id}')">Delete</button>
+                    <button onclick="shareFile('${f.id}')">Share</button>
+                </div>
+            </div>
+        `;
+
+        list.appendChild(li);
+    });
+}
+
+// ❌ DELETE
+async function deleteFile(fileId) {
+    if (!confirm("Delete file?")) return;
+
+    const res = await fetch('/delete-file', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ fileId })
+    });
+
+    const data = await res.json();
+
+    if (data.success) {
+        alert("Deleted ✅");
+        loadFiles();
+    }
+}
+
+// 🔐 MODAL LOGIC
+let currentFileId = null;
+
+function openModal(fileId) {
+    currentFileId = fileId;
+    document.getElementById('passModal').style.display = 'flex';
+    document.getElementById('modalStatus').innerText = "Click and speak passphrase";
+}
+
+function closeModal() {
+    document.getElementById('passModal').style.display = 'none';
+}
+
+// 🎤 SPEAK + AUTO DOWNLOAD
+function startVoiceAndDownload() {
+
+    const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    if (!Recognition) {
+        alert("Voice not supported ❌");
+        return;
+    }
+
+    const rec = new Recognition();
+    rec.lang = 'en-IN';
+
+    document.getElementById('modalStatus').innerText = "🎤 Listening...";
+
+    rec.start();
+
+    rec.onresult = async (e) => {
+
+        const pass = e.results[0][0].transcript.trim();
+
+        document.getElementById('modalStatus').innerText = "🔍 Verifying...";
+
+        try {
+            const res = await fetch('/download', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    fileId: currentFileId,
+                    passphrase: pass
+                })
+            });
+
+            if (!res.ok) {
+                document.getElementById('modalStatus').innerText = "❌ Wrong Passphrase";
+                return;
+            }
+
+            const blob = await res.blob();
+
+            // 🔥 AUTO DOWNLOAD
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = "file";
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+
+            document.getElementById('modalStatus').innerText = "✅ Verified & Downloaded";
+
+            setTimeout(() => {
+                closeModal();
+            }, 1500);
+
+        } catch (err) {
+            document.getElementById('modalStatus').innerText = "❌ Error";
+        }
+    };
+
+    rec.onerror = () => {
+        document.getElementById('modalStatus').innerText = "⚠️ Voice Error";
+    };
+}
+
+// 🔗 SHARE
+async function shareFile(fileId) {
+
+    const time = prompt("Enter expiry in minutes (5 / 10 / 60):");
+
+    if (!time) return;
+
+    const res = await fetch('/share', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ fileId, expiryMinutes: parseInt(time) })
+    });
+
+    const data = await res.json();
+
+    prompt("Copy this link:", data.link);
+}
+
+// INIT
+loadFiles();
+
+</script>
+
+</body>
+</html>

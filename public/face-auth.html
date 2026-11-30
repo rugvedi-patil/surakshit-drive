@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Face Verification</title>
+
+    <!-- ✅ FIXED CDN -->
+    <script defer src="https://unpkg.com/face-api.js@0.22.2/dist/face-api.min.js"></script>
+</head>
+
+<body style="text-align:center; background:#111; color:white;">
+
+<h2>Face Verification Required</h2>
+
+<video id="video" width="400" autoplay></video><br><br>
+<button onclick="verifyFace()">Verify Face</button>
+
+<script>
+const video = document.getElementById('video');
+
+// 🎥 Start camera
+navigator.mediaDevices.getUserMedia({ video: true })
+.then(stream => video.srcObject = stream)
+.catch(err => alert("Camera access denied ❌"));
+
+// 🔥 Wait for page load + models
+window.onload = async () => {
+
+    await faceapi.nets.tinyFaceDetector.loadFromUri('/models');
+    await faceapi.nets.faceLandmark68Net.loadFromUri('/models');
+    await faceapi.nets.faceRecognitionNet.loadFromUri('/models');
+
+    console.log("Models Loaded ✅");
+};
+
+async function verifyFace() {
+
+    const detection = await faceapi
+        .detectSingleFace(video, new faceapi.TinyFaceDetectorOptions())
+        .withFaceLandmarks()
+        .withFaceDescriptor();
+
+    if (!detection) {
+        alert("Face not detected ❌");
+        return;
+    }
+
+    const res = await fetch('/verify-face', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ image: "face-detected" })
+    });
+
+    const data = await res.json();
+
+    if (data.success) {
+        alert("Face Verified ✅");
+        window.location.href = "/dashboard";
+    } else {
+        alert("Face Failed ❌");
+    }
+}
+</script>
+
+</body>
+</html>

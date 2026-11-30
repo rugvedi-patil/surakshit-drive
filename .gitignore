@@ -1,0 +1,10 @@
+node_modules/
+.env
+.env.*
+serviceAccountKey.json
+*.db
+*.db-*
+backend-node/uploads/
+backend-node/uploads_encrypted/
+backend-node/faces/
+__pycache__/

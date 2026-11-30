@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Register</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <h2>Register</h2>
+
+        <form action="/register" method="POST">
+
+            <input type="text" name="username" placeholder="Full Name" required>
+            <input type="email" name="email" placeholder="Email" required>
+            <input type="password" name="password" placeholder="Password" required>
+
+            <!-- 🔥 FACE CAPTURE SECTION -->
+            <h3>Register Your Face</h3>
+
+            <video id="video" width="300" autoplay></video><br><br>
+            <button type="button" onclick="captureFace()">📸 Capture Face</button>
+
+            <p id="status">No face captured ❌</p>
+
+            <!-- Hidden field -->
+            <input type="hidden" name="faceData" id="faceData">
+
+            <br>
+            <button type="submit">Register</button>
+        </form>
+
+        <p>Already have an account? <a href="login.html">Login</a></p>
+    </div>
+
+<script>
+const video = document.getElementById('video');
+
+// 🎥 Start camera
+navigator.mediaDevices.getUserMedia({ video: true })
+.then(stream => video.srcObject = stream)
+.catch(err => alert("Camera access denied ❌"));
+
+function captureFace() {
+    const canvas = document.createElement('canvas');
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+
+    const ctx = canvas.getContext('2d');
+    ctx.drawImage(video, 0, 0);
+
+    const image = canvas.toDataURL('image/jpeg');
+
+    document.getElementById('faceData').value = image;
+    document.getElementById('status').innerText = "Face captured ✅";
+}
+</script>
+
+</body>
+</html>
