@@ -1,3 +1,4 @@
+const cloudStorage = require('./cloud-storage.cjs');
 const express = require('express');
 const crypto = require('node:crypto');
 const fs = require('node:fs/promises');
@@ -43,10 +44,7 @@ async function createShare(db, options) {
     const iv = crypto.randomBytes(12);
 
     const shareKey = crypto.randomBytes(32);
-    const shareDirectory = path.join(
-        __dirname, 'uploads_encrypted', 'shares'
-    );
-    const sharePath = path.join(shareDirectory, id + '.enc');
+    const sharePath = 'shares/' + id + '.enc';
 
     let plaintext;
     let derived;
@@ -65,7 +63,7 @@ async function createShare(db, options) {
         }
 
         plaintext = encryption.decrypt(
-            await fs.readFile(file.storagePath),
+            await cloudStorage.download(file.storagePath),
             key, userId, fileId
         );
 
@@ -73,13 +71,7 @@ async function createShare(db, options) {
             plaintext, shareKey, userId, id
         );
 
-        await fs.mkdir(shareDirectory, {
-            recursive: true, mode: 0o700
-        });
-
-        await fs.writeFile(sharePath, encryptedCopy, {
-            mode: 0o600, flag: 'wx'
-        });
+        await cloudStorage.upload(sharePath, encryptedCopy);
 
         written = true;
         derived = await scrypt(password, salt, 32);
@@ -115,7 +107,7 @@ async function createShare(db, options) {
         if (plaintext) plaintext.fill(0);
 
         if (written && !saved) {
-            await fs.unlink(sharePath).catch(() => {});
+            await cloudStorage.remove(sharePath).catch(() => {});
         }
     }
 }
@@ -240,14 +232,7 @@ function publicRoutes(db) {
                 });
             }
 
-            const encrypted = await fs.readFile(
-                path.join(
-                    __dirname,
-                    'uploads_encrypted',
-                    'shares',
-                    id + '.enc'
-                )
-            );
+            const encrypted = await cloudStorage.download('shares/' + id + '.enc');
 
             const decrypted = encryption.decrypt(
                 encrypted,

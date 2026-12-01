@@ -1,3 +1,4 @@
+const cloudStorage = require('./cloud-storage.cjs');
 const express = require('express');
 const multer = require('multer');
 const crypto = require('node:crypto');
@@ -22,7 +23,7 @@ module.exports = function createVaultFiles(db) {
     const upload = multer({
         storage: multer.memoryStorage(),
         limits: {
-            fileSize: 20 * 1024 * 1024,
+            fileSize: 19 * 1024 * 1024,
             files: 1,
             fields: 2
         }
@@ -120,20 +121,9 @@ module.exports = function createVaultFiles(db) {
                     req.body.displayName
                 );
 
-                await fs.mkdir(directory, {
-                    recursive: true,
-                    mode: 0o700
-                });
+                savePath = 'files/' + userId + '/' + ref.id + '.enc';
 
-                savePath = path.join(
-                    directory,
-                    crypto.randomUUID() + '.enc'
-                );
-
-                await fs.writeFile(savePath, encrypted, {
-                    mode: 0o600,
-                    flag: 'wx'
-                });
+                await cloudStorage.upload(savePath, encrypted);
 
                 await ref.create({
                     userId,
@@ -163,7 +153,7 @@ module.exports = function createVaultFiles(db) {
                 if (req.file?.buffer) req.file.buffer.fill(0);
 
                 if (savePath) {
-                    await fs.unlink(savePath).catch(() => {});
+                    await cloudStorage.remove(savePath).catch(() => {});
                 }
             }
         }
@@ -253,9 +243,7 @@ module.exports = function createVaultFiles(db) {
 
                 key = await store.getVaultKey(userId);
 
-                const encrypted = await fs.readFile(
-                    file.storagePath
-                );
+                const encrypted = await cloudStorage.download(file.storagePath);
 
                 const decrypted = encryption.decrypt(
                     encrypted, key, userId, req.body.fileId

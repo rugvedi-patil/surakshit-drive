@@ -1,3 +1,5 @@
+const cloudStorage = require('./cloud-storage.cjs');
+const biometricEncryption = require('./biometric-encryption.cjs');
 
 const vaultFaceAuthorization = require('./face-authorization.cjs');
 const { createVaultRoutes } = require('./vault-routes.cjs');
@@ -22,10 +24,18 @@ const crypto = require('crypto');
 const fs = require('fs');
 
 const app = express();
-const PORT = 3000;
+
+if (process.env.NODE_ENV === 'production') {
+    app.set('trust proxy', 1);
+}
+const PORT = Number(process.env.PORT || 3000);
 
 // ---------------- Firebase Setup ----------------
-const serviceAccount = require('./serviceAccountKey.json');
+const serviceAccount = require(
+    process.env.NODE_ENV === 'production'
+        ? '/etc/secrets/serviceAccountKey.json'
+        : './serviceAccountKey.json'
+);
 const firebaseApp = initializeApp({
     credential: cert(serviceAccount)
 });
@@ -134,6 +144,13 @@ app.get('/', (req, res) => res.sendFile(path.join(__dirname, '../public/index.ht
 app.get('/register', (req, res) => res.sendFile(path.join(__dirname, '../public/register.html')));
 
 app.post('/register', async (req, res) => {
+    if (process.env.NODE_ENV === 'production' &&
+        process.env.BETA_REGISTRATION_ENABLED !== 'true') {
+        return res.status(503).send(
+            'Beta registration is temporarily closed.'
+        );
+    }
+
     const { username, email, password, faceData } = req.body;
 
     if (!faceData) {
@@ -149,22 +166,37 @@ app.post('/register', async (req, res) => {
         const hashedPassword = await bcrypt.hash(password, 10);
 
         // Save user
-        await userRef.add({
-            username,
-            email,
-            password: hashedPassword
-        });
+        const account = userRef.doc();
 
-        // 🔥 Save face image
-        const base64Data = faceData.replace(/^data:image\/jpeg;base64,/, "");
-        const facesDir = path.join(__dirname, "faces");
-
-        if (!fs.existsSync(facesDir)) {
-            fs.mkdirSync(facesDir);
+        if (typeof faceData !== 'string' ||
+            faceData.length > 95000 ||
+            !/^data:image\/jpeg;base64,[A-Za-z0-9+/]+={0,2}$/.test(faceData)) {
+            return res.status(400).send('Invalid facial capture.');
         }
 
-        const filePath = path.join(facesDir, `${email}.jpg`);
-        fs.writeFileSync(filePath, base64Data, 'base64');
+        const face = Buffer.from(faceData.split(',')[1], 'base64');
+
+        await faceEngine.getDescriptor(face);
+
+        const objectKey = 'faces/' + account.id + '.enc';
+
+        await cloudStorage.upload(
+            objectKey,
+            biometricEncryption.encrypt(face, account.id)
+        );
+
+        try {
+            await account.create({
+                username,
+                email,
+                password: hashedPassword
+            });
+        } catch (error) {
+            await cloudStorage.remove(objectKey).catch(() => {});
+            throw error;
+        } finally {
+            face.fill(0);
+        }
 
         res.redirect('/login');
 
@@ -339,16 +371,10 @@ app.post('/verify-face', async (req, res) => {
             throw new Error('Invalid enrollment identifier');
         }
 
-        const enrolled = path.join(
-            __dirname, 'faces', email + '.jpg'
+        const enrolled = biometricEncryption.decrypt(
+            await cloudStorage.download('faces/' + userId + '.enc'),
+            userId
         );
-
-        if (!fs.existsSync(enrolled)) {
-            return res.status(404).json({
-                success: false,
-                message: 'No enrolled face found.'
-            });
-        }
 
         const captured = Buffer.from(
             image.split(',')[1], 'base64'
@@ -531,9 +557,7 @@ app.post('/delete-file', requireVerified, checkFileOwner, async (req, res) => {
         const fileData = req.ownedFile;
 
         // 🔥 Delete from storage
-        if (fs.existsSync(fileData.storagePath)) {
-            fs.unlinkSync(fileData.storagePath);
-        }
+        await cloudStorage.remove(fileData.storagePath);
 
         // 🔥 Delete from Firestore
         await req.ownedFileRef.delete();
