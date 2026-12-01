@@ -42,9 +42,47 @@ async function createShare(db, options) {
     const salt = crypto.randomBytes(16);
     const iv = crypto.randomBytes(12);
 
-    const derived = await scrypt(password, salt, 32);
+    const shareKey = crypto.randomBytes(32);
+    const shareDirectory = path.join(
+        __dirname, 'uploads_encrypted', 'shares'
+    );
+    const sharePath = path.join(shareDirectory, id + '.enc');
+
+    let plaintext;
+    let derived;
+    let saved = false;
+    let written = false;
 
     try {
+        const snapshot = await db.collection('files')
+            .doc(fileId).get();
+
+        const file = snapshot.data();
+
+        if (!file || file.userId !== userId ||
+            file.encryptionVersion !== 'SDV2') {
+            throw new Error('INVALID_FILE');
+        }
+
+        plaintext = encryption.decrypt(
+            await fs.readFile(file.storagePath),
+            key, userId, fileId
+        );
+
+        const encryptedCopy = encryption.encrypt(
+            plaintext, shareKey, userId, id
+        );
+
+        await fs.mkdir(shareDirectory, {
+            recursive: true, mode: 0o700
+        });
+
+        await fs.writeFile(sharePath, encryptedCopy, {
+            mode: 0o600, flag: 'wx'
+        });
+
+        written = true;
+        derived = await scrypt(password, salt, 32);
         const cipher = crypto.createCipheriv(
             'aes-256-gcm', derived, iv
         );
@@ -52,7 +90,7 @@ async function createShare(db, options) {
         cipher.setAAD(Buffer.from(id));
 
         const wrapped = Buffer.concat([
-            cipher.update(key),
+            cipher.update(shareKey),
             cipher.final()
         ]);
 
@@ -62,15 +100,23 @@ async function createShare(db, options) {
             salt: salt.toString('base64'),
             iv: iv.toString('base64'),
             wrappedKey: wrapped.toString('base64'),
+            version: 'isolated-share-v1',
             tag: cipher.getAuthTag().toString('base64'),
             expiresAt: Date.now() + expiryMinutes * 60000,
             createdAt: Date.now()
         });
 
+        saved = true;
         return token;
 
     } finally {
-        derived.fill(0);
+        shareKey.fill(0);
+        if (derived) derived.fill(0);
+        if (plaintext) plaintext.fill(0);
+
+        if (written && !saved) {
+            await fs.unlink(sharePath).catch(() => {});
+        }
     }
 }
 
@@ -124,7 +170,9 @@ function publicRoutes(db) {
 
             const share = snapshot.data();
 
-            if (!share || share.expiresAt <= now) {
+            if (!share ||
+                share.version !== 'isolated-share-v1' ||
+                share.expiresAt <= now) {
                 return res.status(410).json({
                     error: 'This sharing link is invalid or expired.'
                 });
@@ -193,14 +241,19 @@ function publicRoutes(db) {
             }
 
             const encrypted = await fs.readFile(
-                file.storagePath
+                path.join(
+                    __dirname,
+                    'uploads_encrypted',
+                    'shares',
+                    id + '.enc'
+                )
             );
 
             const decrypted = encryption.decrypt(
                 encrypted,
                 key,
                 share.userId,
-                share.fileId
+                id
             );
 
             if (share.expiresAt <= Date.now()) {

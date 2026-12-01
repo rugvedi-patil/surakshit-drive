@@ -341,6 +341,8 @@ $('fileSearch').oninput = renderFiles;
 $('refreshFiles').onclick = loadFiles;
 
 function openDialog(title, markup) {
+    restoreMobileVaultSecurity();
+
     stopVoice();
 
     $('dialogTitle').textContent = title;
@@ -744,7 +746,23 @@ function openDelete(file) {
     };
 }
 
+
+const vaultSecurityPanel = $('vaultSecurityPanel');
+const vaultSecurityAnchor = document.createComment(
+    'Vault security desktop position'
+);
+
+vaultSecurityPanel.before(vaultSecurityAnchor);
+
+function restoreMobileVaultSecurity() {
+    vaultSecurityAnchor.after(vaultSecurityPanel);
+}
+
+dialog.addEventListener('close', restoreMobileVaultSecurity);
+
 function openAccount() {
+    restoreMobileVaultSecurity();
+
     openDialog('Your account', `
         <div class="dialog-stack">
             <div class="field">
@@ -767,6 +785,14 @@ function openAccount() {
 
     $('profileName').textContent = profile.username || 'Unavailable';
     $('profileEmail').textContent = profile.email || 'Unavailable';
+
+    if (window.matchMedia('(max-width: 900px)').matches) {
+        const stack = $('dialogContent').querySelector('.dialog-stack');
+        const logout = stack.querySelector('a[href="/logout"]');
+
+        stack.insertBefore(vaultSecurityPanel, logout);
+    }
+
 }
 
 function openUpload() {

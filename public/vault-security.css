@@ -365,3 +365,56 @@
     width: 30px;
     height: 30px;
 }
+
+/* Vault security inside the mobile account dialog */
+@media (max-width: 900px) {
+    #dialogContent #vaultSecurityPanel {
+        width: 100%;
+        padding: 18px;
+        margin: 6px 0;
+        border-radius: 14px;
+    }
+
+    #dialogContent #vaultSecurityPanel h2 {
+        font-size: 16px;
+    }
+
+    #dialogContent #vaultSecurityPanel .vs-heading p {
+        display: block;
+        font-size: 11px;
+        margin-top: 4px;
+    }
+
+    #dialogContent #vaultSecurityPanel .vs-badge {
+        margin-left: auto;
+        font-size: 10px;
+    }
+
+    #dialogContent #vaultSecurityPanel .vs-secret {
+        padding: 14px;
+        margin: 14px 0;
+        overflow-wrap: anywhere;
+    }
+
+    #dialogContent #vaultSecurityPanel .vs-actions {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    #dialogContent #vaultSecurityPanel .vs-actions button {
+        width: 100%;
+        min-height: 44px;
+        font-size: 13px;
+    }
+
+    #dialogContent #vaultSecurityPanel .vs-status {
+        font-size: 11px;
+        line-height: 1.5;
+    }
+
+    #actionDialog {
+        max-height: 85dvh;
+        overflow-y: auto;
+    }
+}

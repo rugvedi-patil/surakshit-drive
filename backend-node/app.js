@@ -15,7 +15,8 @@ const session = require('express-session');
 const bodyParser = require('body-parser');
 const path = require('path');
 const bcrypt = require('bcryptjs');
-const admin = require('firebase-admin');
+const { initializeApp, cert } = require('firebase-admin/app');
+const { getFirestore } = require('firebase-admin/firestore');
 const multer = require('multer');
 const crypto = require('crypto');
 const fs = require('fs');
@@ -25,10 +26,10 @@ const PORT = 3000;
 
 // ---------------- Firebase Setup ----------------
 const serviceAccount = require('./serviceAccountKey.json');
-admin.initializeApp({
-    credential: admin.credential.cert(serviceAccount)
+const firebaseApp = initializeApp({
+    credential: cert(serviceAccount)
 });
-const db = admin.firestore();
+const db = getFirestore(firebaseApp);
 
 // ---------------- Middleware ----------------
 app.use(bodyParser.urlencoded({ extended: true }));
@@ -240,7 +241,7 @@ app.use(
     require('./vault-files.cjs')(db)
 );
 
-
+console.log('[Vault] File routes registered.');
 
 
 const faceAttempts = new Map();
@@ -372,7 +373,11 @@ app.post('/verify-face', async (req, res) => {
         );
 
 
-
+        console.log('[FACE MATCH DEBUG]', {
+            distance: result.distance,
+            threshold: 0.38,
+            accepted: result.match
+        });
 
         if (!result.match) {
             return res.status(403).json({
@@ -665,4 +670,4 @@ app.use(
     require('./voice-verification.cjs')(db)
 );
 
-app.listen(PORT, () => console.log(`Server listening at http://localhost:${PORT}`));
+app.listen(PORT, () => console.log(`🚀 Running at http://localhost:${PORT}`));
