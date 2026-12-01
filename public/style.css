@@ -1,0 +1,360 @@
+/* General Styles (same as before) */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+body {
+    background: #0f2027;
+    background: linear-gradient(to right, #2c5364, #203a43, #0f2027);
+    color: #f0f0f0;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+/* Container */
+.container {
+    width: 90%;
+    max-width: 1200px;
+    margin: 40px auto;
+    flex-grow: 1;
+}
+
+/* Navigation */
+nav {
+    background: #1f2a30;
+    color: #fff;
+    padding: 15px 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 2px solid #00c6ff;
+}
+
+nav h2 {
+    font-size: 24px;
+    font-weight: bold;
+    letter-spacing: 1px;
+}
+
+nav a {
+    color: #00c6ff;
+    text-decoration: none;
+    margin-left: 20px;
+    font-weight: 500;
+    transition: 0.3s;
+}
+
+nav a:hover {
+    color: #fff;
+    text-decoration: underline;
+}
+
+/* Buttons */
+button {
+    padding: 12px 25px;
+    border: none;
+    background: #00c6ff;
+    color: #0f2027;
+    font-weight: bold;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 15px rgba(0, 198, 255, 0.4);
+}
+
+button:hover {
+    background: #005f7a;
+    color: #fff;
+    box-shadow: 0 6px 20px rgba(0, 198, 255, 0.6);
+}
+
+/* Forms */
+form {
+    background: #1f2a30;
+    padding: 40px;
+    border-radius: 15px;
+    box-shadow: 0 0 30px rgba(0, 0, 0, 0.5);
+    max-width: 450px;
+    margin: 50px auto;
+}
+form p{
+    color: #ccc;
+}
+
+input[type="text"],
+input[type="email"],
+input[type="password"] {
+    width: 100%;
+    padding: 15px;
+    margin: 15px 0;
+    border-radius: 10px;
+    border: 1px solid #00c6ff;
+    background: #0f2027;
+    color: #fff;
+    font-size: 16px;
+    transition: all 0.3s ease;
+}
+
+input[type="text"]:focus,
+input[type="email"]:focus,
+input[type="password"]:focus {
+    outline: none;
+    border-color: #00f0ff;
+    box-shadow: 0 0 10px #00f0ff;
+}
+
+/* Cards Section */
+.feature-cards {
+    display: flex;
+    justify-content: space-around;
+    flex-wrap: wrap;
+    gap: 20px;
+    margin: 40px 0;
+}
+
+.card {
+    background: #1f2a30;
+    padding: 25px;
+    border-radius: 15px;
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5);
+    width: 300px;
+    text-align: center;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 40px rgba(0, 198, 255, 0.5);
+}
+
+.card h3 {
+    font-size: 22px;
+    margin-bottom: 15px;
+}
+
+.card p {
+    font-size: 16px;
+    color: #ccc;
+}
+/* Dashboard Cards Container */
+.card-container {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 30px;
+    justify-content: space-between;
+    margin-top: 30px;
+}
+
+/* Profile Card */
+.card.profile-card {
+    flex: 1 1 300px;
+    text-align: left;
+}
+
+/* Upload Card */
+.card.upload-card {
+    flex: 1 1 300px;
+    text-align: center;
+}
+
+/* Manage Files Card */
+.card.manage-card {
+    flex: 1 1 600px;
+}
+
+/* File List Table */
+.file-list table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 15px;
+}
+
+.file-list th, .file-list td {
+    border: 1px solid #00c6ff;
+    padding: 10px;
+    text-align: left;
+    color: #f0f0f0;
+}
+
+.file-list th {
+    background: #203a43;
+}
+
+.file-list tr:nth-child(even) {
+    background: #2c5364;
+}
+
+.file-list a {
+    color: #00c6ff;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+.file-list a:hover {
+    color: #fff;
+    text-decoration: underline;
+}
+
+/* Upload Form inside Card */
+.upload-card form {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+    align-items: center;
+}
+
+.upload-card input[type="file"] {
+    background: #0f2027;
+    border: 1px solid #00c6ff;
+    border-radius: 10px;
+    padding: 8px;
+    color: #fff;
+    cursor: pointer;
+    width: 100%;
+}
+
+.upload-card button {
+    width: 50%;
+    margin-top: 10px;
+}
+
+/* Responsive */
+@media (max-width: 1000px) {
+    .card-container {
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .card.manage-card {
+        width: 100%;
+    }
+
+    .card.upload-card, .card.profile-card {
+        width: 90%;
+    }
+}
+
+/* Footer */
+footer {
+    background: #1f2a30;
+    color: #ccc;
+    text-align: center;
+    padding: 20px 0;
+    margin-top: auto;
+    border-top: 2px solid #00c6ff;
+}
+/* Surakshit Drive — Obsidian × Violet */
+
+:root {
+    --bg: #0C0C10;
+    --surface: #17171F;
+    --border: #2B2938;
+    --accent: #A78BFA;
+    --text: #F1EFF8;
+    --muted: #9693A6;
+    --success: #34D399;
+    --danger: #F87171;
+}
+
+* {
+    font-family: -apple-system, BlinkMacSystemFont,
+                 "Segoe UI", sans-serif;
+}
+
+body {
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.6;
+}
+
+nav {
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    padding: 20px 5%;
+}
+
+nav h2 {
+    font-size: 19px;
+    letter-spacing: -0.5px;
+}
+
+nav a {
+    color: var(--muted);
+}
+
+nav a:hover {
+    color: var(--accent);
+    text-decoration: none;
+}
+
+button {
+    background: var(--accent);
+    color: var(--bg);
+    border: 1px solid transparent;
+    border-radius: 8px;
+    box-shadow: none;
+    font-size: 14px;
+    font-weight: 600;
+    transition: all 180ms ease;
+}
+
+button:hover {
+    background: #C4B5FD;
+    color: var(--bg);
+    box-shadow: none;
+    transform: translateY(-1px);
+}
+
+.card, form {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    box-shadow: none;
+}
+
+.card:hover {
+    border-color: #504461;
+    box-shadow: none;
+    transform: none;
+}
+
+.card p, form p {
+    color: var(--muted);
+}
+
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="file"] {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-radius: 8px;
+}
+
+input[type="text"]:focus,
+input[type="email"]:focus,
+input[type="password"]:focus {
+    border-color: var(--accent);
+    box-shadow: none;
+    outline: 1px solid var(--accent);
+}
+
+a {
+    color: var(--accent);
+}
+
+footer {
+    background: var(--bg);
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+}
+
+::selection {
+    background: var(--accent);
+    color: var(--bg);
+}

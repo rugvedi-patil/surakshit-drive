@@ -1,0 +1,78 @@
+@view-transition {
+    navigation: none;
+}
+
+html {
+    background: #0C0C10;
+}
+
+.vault-art {
+    position: relative;
+    z-index: 20;
+}
+
+.vault-leaving .hero-copy,
+.vault-leaving .features-new,
+.vault-leaving .auth-content,
+.vault-leaving .brand-copy,
+.vault-leaving .auth-tech {
+    opacity: 0;
+    transition: opacity 280ms ease;
+}
+
+.vault-entering .hero-copy,
+.vault-entering .features-new,
+.vault-entering .auth-content,
+.vault-entering .brand-copy,
+.vault-entering .auth-tech {
+    animation: vault-content-enter 1100ms ease both;
+}
+
+.vault-entering .auth-brand-panel {
+    overflow: visible !important;
+}
+
+.vault-entering .vault-art *,
+.vault-leaving .vault-art * {
+    animation-play-state: paused !important;
+}
+
+@keyframes vault-content-enter {
+    0%, 40% {
+        opacity: 0;
+    }
+
+    100% {
+        opacity: 1;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    * {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+    }
+}
+
+/* Prevent destination content from flashing */
+
+html.vault-preparing body {
+    visibility: hidden;
+}
+
+.vault-entering .hero-copy,
+.vault-entering .features-new,
+.vault-entering .auth-content,
+.vault-entering .brand-copy,
+.vault-entering .auth-tech {
+    animation: vault-content-enter 850ms ease both;
+}
+
+@keyframes vault-content-enter {
+    0%, 35% {
+        opacity: 0;
+    }
+    100% {
+        opacity: 1;
+    }
+}

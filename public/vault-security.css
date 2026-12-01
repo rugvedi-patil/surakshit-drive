@@ -1,0 +1,367 @@
+.vault-security-panel {
+    background: #17171f;
+    border: 1px solid #2b2938;
+    border-radius: 14px;
+    padding: 20px;
+    min-width: 0;
+    align-self: start;
+    color: #f1eff8;
+}
+
+.vault-security-panel [hidden] {
+    display: none !important;
+}
+
+.vs-heading {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.vs-heading h2 {
+    font-size: 16px;
+    font-weight: 600;
+    margin: 0 0 5px;
+}
+
+.vs-heading p {
+    font-size: 12px;
+    color: #9c98ad;
+    margin: 0;
+}
+
+.vs-symbol {
+    background: #251e35;
+    color: #a78bfa;
+    border-radius: 11px;
+    padding: 11px;
+    display: grid;
+    place-items: center;
+}
+
+.vs-symbol svg,
+.vs-actions svg {
+    width: 18px;
+    height: 18px;
+}
+
+.vs-badge {
+    margin-left: auto;
+    color: #a78bfa;
+    font-size: 10px;
+    background: #251e35;
+    padding: 6px 9px;
+    border-radius: 6px;
+    white-space: nowrap;
+}
+
+.vs-badge.ready {
+    background: #14332c;
+    color: #34d399;
+}
+
+.vs-secret {
+    background: #0c0c10;
+    border: 1px solid #2b2938;
+    border-radius: 9px;
+    padding: 15px;
+    margin: 17px 0 12px;
+}
+
+.vs-secret span {
+    display: block;
+    color: #9c98ad;
+    font-size: 9px;
+    letter-spacing: 1.6px;
+    margin-bottom: 9px;
+}
+
+.vs-secret strong {
+    display: block;
+    font-size: 16px;
+    font-weight: 500;
+    letter-spacing: 1px;
+    overflow-wrap: anywhere;
+}
+
+.vs-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.vs-actions button {
+    flex: 1;
+    min-width: 0;
+}
+
+.vs-status {
+    color: #9c98ad;
+    font-size: 11px;
+    line-height: 1.6;
+    margin: 12px 0 0;
+}
+
+.vs-word-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 7px;
+}
+
+.vs-word {
+    background: #211d2c;
+    border: 1px solid #383047;
+    border-radius: 7px;
+    color: #c4b5fd;
+    padding: 10px 4px;
+    font: inherit;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.vs-word:hover {
+    background: #382c50;
+    border-color: #a78bfa;
+}
+
+.vs-word:disabled {
+    opacity: .4;
+    cursor: not-allowed;
+}
+
+.vs-selection {
+    min-height: 65px;
+    background: #0c0c10;
+    border: 1px solid #383047;
+    border-radius: 9px;
+    padding: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    align-content: center;
+    gap: 6px;
+}
+
+.vs-chip {
+    background: #382c50;
+    border: 0;
+    color: #ddd6fe;
+    padding: 7px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 12px;
+}
+
+.vs-selection-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    color: #9c98ad;
+    font-size: 11px;
+}
+
+.vs-clear {
+    background: transparent;
+    border: 0;
+    color: #a78bfa;
+    cursor: pointer;
+}
+
+@media (min-width: 901px) {
+    .vault-security-panel {
+        grid-column: 1;
+        grid-row: 2;
+    }
+
+    #uploadPanel {
+        grid-column: 1;
+        grid-row: 1;
+    }
+
+    #filesPanel {
+        grid-column: 2;
+        grid-row: 1 / span 2;
+    }
+
+    #uploadPanel,
+    #filesPanel {
+        min-height: 0;
+    }
+
+    #uploadPanel {
+        height: auto;
+    }
+}
+
+@media (max-width: 900px) {
+    .vault-security-panel {
+        margin-bottom: 14px;
+    }
+}
+
+/* Correct dashboard panel arrangement */
+
+.vault-left-column {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    min-width: 0;
+    min-height: 0;
+}
+
+.vault-left-column > * {
+    flex-shrink: 0;
+}
+
+@media (min-width: 901px) {
+    .vault-left-column {
+        grid-column: 1;
+        grid-row: 1;
+        overflow-y: auto;
+        scrollbar-width: thin;
+    }
+
+    .vault-left-column #uploadPanel {
+        height: auto !important;
+        min-height: max-content !important;
+        max-height: none !important;
+        overflow: visible;
+    }
+
+    #filesPanel {
+        grid-column: 2;
+        grid-row: 1;
+    }
+
+    .vault-security-panel {
+        width: 100%;
+        box-sizing: border-box;
+    }
+}
+
+.document-name-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 14px 0;
+}
+
+.document-name-field label {
+    color: #f1eff8;
+    font-size: 13px;
+    font-weight: 500;
+}
+
+.document-name-field input {
+    width: 100%;
+    box-sizing: border-box;
+    background: #0c0c10;
+    border: 1px solid #383047;
+    border-radius: 8px;
+    color: #f1eff8;
+    padding: 12px;
+    font: inherit;
+    font-size: 13px;
+    outline: none;
+}
+
+.document-name-field input:focus {
+    border-color: #a78bfa;
+    box-shadow: 0 0 0 3px #a78bfa18;
+}
+
+.document-name-field small {
+    font-size: 11px;
+    color: #9c98ad;
+    line-height: 1.5;
+}
+
+/* Compact sidebar security controls */
+
+#vaultSecurityPanel {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px;
+    margin: 10px 0;
+    border-radius: 10px;
+}
+
+#vaultSecurityPanel .vs-heading {
+    flex-wrap: wrap;
+    gap: 7px;
+}
+
+#vaultSecurityPanel .vs-symbol {
+    padding: 6px;
+}
+
+#vaultSecurityPanel h2 {
+    font-size: 13px;
+    margin: 0;
+}
+
+#vaultSecurityPanel .vs-heading p {
+    display: none;
+}
+
+#vaultSecurityPanel .vs-badge {
+    margin-left: 0;
+    font-size: 9px;
+}
+
+#vaultSecurityPanel .vs-secret {
+    padding: 10px;
+    margin: 10px 0;
+}
+
+#vaultSecurityPanel .vs-secret span {
+    font-size: 8px;
+    letter-spacing: .7px;
+}
+
+#vaultSecurityPanel .vs-secret strong {
+    font-size: 12px;
+    letter-spacing: .3px;
+}
+
+#vaultSecurityPanel .vs-actions {
+    flex-direction: column;
+    gap: 6px;
+}
+
+#vaultSecurityPanel .vs-actions button {
+    min-height: 34px;
+    padding: 7px;
+    font-size: 11px;
+}
+
+#vaultSecurityPanel .vs-status {
+    font-size: 10px;
+    margin-top: 9px;
+}
+
+@media (min-width: 901px) {
+    .vault-left-column {
+        overflow: visible;
+        align-self: start;
+    }
+
+    #filesPanel {
+        grid-row: 1;
+    }
+}
+
+.vs-confirm-icon {
+    width: 68px;
+    height: 68px;
+    margin: 8px auto;
+    border-radius: 50%;
+    background: #251e35;
+    border: 1px solid #55436e;
+    color: #a78bfa;
+    display: grid;
+    place-items: center;
+}
+
+.vs-confirm-icon svg {
+    width: 30px;
+    height: 30px;
+}

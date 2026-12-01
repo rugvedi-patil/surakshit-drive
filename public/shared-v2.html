@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Secure Download | Surakshit Drive</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    min-height: 100dvh;
+    background: #0c0c10;
+    color: #f1eff8;
+    font-family: Inter, -apple-system, BlinkMacSystemFont, sans-serif;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+}
+
+body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(
+        ellipse at 50% 40%,
+        #a78bfa12,
+        transparent 65%
+    );
+    pointer-events: none;
+}
+
+.brand {
+    position: absolute;
+    top: 30px;
+    left: 36px;
+    font-size: 19px;
+    font-weight: 700;
+    letter-spacing: -1px;
+}
+
+.brand span { color: #a78bfa; }
+
+.card {
+    position: relative;
+    width: 100%;
+    max-width: 440px;
+    padding: 36px;
+    background: #17171f;
+    border: 1px solid #2b2938;
+    border-radius: 22px;
+    box-shadow: 0 30px 100px #0005;
+}
+
+.orb {
+    width: 78px;
+    height: 78px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: #251e35;
+    border: 1px solid #a78bfa45;
+    margin-bottom: 28px;
+    color: #a78bfa;
+}
+
+.kicker {
+    color: #a78bfa;
+    font-size: 10px;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+}
+
+h1 {
+    font-size: 29px;
+    letter-spacing: -1.3px;
+    margin: 12px 0;
+}
+
+p {
+    color: #9c98ad;
+    font-size: 14px;
+    line-height: 1.7;
+}
+
+label {
+    display: block;
+    font-size: 12px;
+    color: #bcb8ca;
+    margin: 26px 0 10px;
+}
+
+input {
+    width: 100%;
+    background: #0c0c10;
+    border: 1px solid #2b2938;
+    color: #f1eff8;
+    border-radius: 10px;
+    padding: 15px;
+    font-size: 14px;
+    outline: none;
+}
+
+input:focus {
+    border-color: #a78bfa;
+}
+
+button {
+    width: 100%;
+    border: 0;
+    border-radius: 10px;
+    padding: 15px;
+    background: #a78bfa;
+    color: #17171f;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 14px;
+}
+
+button:disabled {
+    opacity: .5;
+    cursor: wait;
+}
+
+.notice {
+    border-top: 1px solid #2b2938;
+    padding-top: 20px;
+    margin-top: 24px;
+    font-size: 12px;
+    color: #9c98ad;
+}
+
+#status {
+    min-height: 20px;
+    font-size: 13px;
+    margin-top: 15px;
+}
+
+footer {
+    position: fixed;
+    bottom: 22px;
+    font-size: 11px;
+    color: #777384;
+    letter-spacing: 1px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="brand">surakshit<span>.drive</span></div>
+
+<main class="card">
+
+    <div class="orb">
+        <svg width="32" height="32" viewBox="0 0 24 24"
+             fill="none" stroke="currentColor"
+             stroke-width="1.5">
+            <rect x="4" y="10" width="16" height="11" rx="3"/>
+            <path d="M8 10V6a4 4 0 0 1 8 0v4"/>
+            <path d="M12 14v3"/>
+        </svg>
+    </div>
+
+    <div class="kicker">Private file / Secure transfer</div>
+
+    <h1>Shared with you.</h1>
+
+    <p>
+        A file has been shared with you through Surakshit Drive.
+        Enter the recipient password to unlock your download.
+    </p>
+
+    <form id="downloadForm">
+
+        <label for="password">Recipient password</label>
+
+        <input id="password"
+               type="password"
+               minlength="12"
+               maxlength="128"
+               autocomplete="off"
+               placeholder="Enter your password"
+               required>
+
+        <button id="downloadButton">
+            Unlock &amp; download
+        </button>
+
+        <div id="status" role="status"></div>
+
+    </form>
+
+    <div class="notice">
+        Encrypted file transfer. No account required.
+        Access is available until the sharing link expires.
+    </div>
+
+</main>
+
+<footer>SURAKSHIT DRIVE · PRIVATE BY DESIGN</footer>
+
+<script>
+const form = document.getElementById('downloadForm');
+const button = document.getElementById('downloadButton');
+const status = document.getElementById('status');
+const password = document.getElementById('password');
+
+form.onsubmit = async event => {
+    event.preventDefault();
+
+    button.disabled = true;
+    button.textContent = 'Verifying access...';
+    status.textContent = '';
+
+    try {
+        const token = location.pathname.split('/').filter(Boolean).pop();
+
+        const response = await fetch(
+            '/shared-v2/' + encodeURIComponent(token) + '/download',
+            {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    password: password.value
+                }),
+                cache: 'no-store'
+            }
+        );
+
+        if (!response.ok) {
+            const data = await response.json().catch(() => ({}));
+
+            throw new Error(
+                data.error || 'Download failed.'
+            );
+        }
+
+        const blob = await response.blob();
+
+        const disposition =
+            response.headers.get('Content-Disposition') || '';
+
+        let filename = 'shared-file';
+
+        const encoded = disposition.match(
+            /filename\*=UTF-8''([^;]+)/i
+        );
+
+        const plain = disposition.match(
+            /filename="([^"]+)"/i
+        );
+
+        if (encoded) {
+            try {
+                filename = decodeURIComponent(encoded[1]);
+            } catch {}
+        } else if (plain) {
+            filename = plain[1];
+        }
+
+        filename = filename.replace(/[\/\\\x00-\x1f]/g, '_');
+
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+
+        link.href = url;
+        link.download = filename;
+
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+
+        setTimeout(() => URL.revokeObjectURL(url), 10000);
+
+        password.value = '';
+        status.style.color = '#34d399';
+        status.textContent = 'Access verified. Download started.';
+
+    } catch (error) {
+        status.style.color = '#f87171';
+        status.textContent = error.message;
+
+    } finally {
+        button.disabled = false;
+        button.textContent = 'Unlock & download';
+    }
+};
+</script>
+
+</body>
+</html>

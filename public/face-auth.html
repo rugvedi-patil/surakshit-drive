@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Verify identity | Surakshit Drive</title>
+<link rel="stylesheet" href="/face-auth.css">
+</head>
+
+<body>
+
+<header class="topbar">
+    <a class="brand" href="/">
+        <span class="brand-icon">S</span>
+        surakshit<span class="accent">.drive</span>
+    </a>
+    <span class="mono">SECURE ACCESS / 02</span>
+</header>
+
+<main class="verification-layout">
+
+    <section class="intro">
+        <div class="eyebrow">
+            <span class="dot"></span>
+            BIOMETRIC CHECKPOINT
+        </div>
+
+        <h1>Your identity.<br>
+            <span class="accent">Your access.</span>
+        </h1>
+
+        <p class="description">
+            Complete facial verification to unlock
+            your personal encrypted vault.
+        </p>
+
+        <div class="steps">
+            <div class="step complete">
+                <span class="step-icon">✓</span>
+                <div>
+                    <strong>Account credentials</strong>
+                    <small>Authentication completed</small>
+                </div>
+            </div>
+
+            <div class="step active" id="identityStep">
+                <span class="step-icon">02</span>
+                <div>
+                    <strong>Identity verification</strong>
+                    <small>Liveness and facial identity comparison</small>
+                </div>
+            </div>
+
+            <div class="step" id="vaultStep">
+                <span class="step-icon">03</span>
+                <div>
+                    <strong>Vault access</strong>
+                    <small id="vaultStatus">Awaiting verification</small>
+                </div>
+            </div>
+        </div>
+
+        <a class="logout" href="/logout">
+            ← Return to login
+        </a>
+    </section>
+
+    <section class="scanner-card" id="scanner">
+
+        <div class="scanner-header">
+            <span>IDENTITY SCANNER</span>
+            <span id="cameraIndicator">● STANDBY</span>
+        </div>
+
+        <div class="camera-frame" id="frame">
+
+            <video id="video" autoplay muted playsinline></video>
+
+            <div class="camera-grid"></div>
+
+            <div class="placeholder" id="placeholder">
+                <svg viewBox="0 0 100 100" fill="none">
+                    <circle cx="50" cy="35" r="20"/>
+                    <path d="M15 90Q15 60 50 60Q85 60 85 90"/>
+                </svg>
+            </div>
+
+            <div class="face-outline"></div>
+
+            <i class="corner tl"></i>
+            <i class="corner tr"></i>
+            <i class="corner bl"></i>
+            <i class="corner br"></i>
+
+            <div class="scan-line"></div>
+
+            <div class="success-overlay">
+                <div class="success-mark">✓</div>
+                <strong>IDENTITY VERIFIED</strong>
+            </div>
+
+            <div class="camera-label">
+                SURAKSHIT / OPTICAL INPUT
+            </div>
+        </div>
+
+        <div class="status" id="status" role="status">
+            Enable your camera to begin verification.
+        </div>
+
+        <div class="progress">
+            <div id="progressBar"></div>
+        </div>
+
+        <button id="actionButton" type="button">
+            Enable camera →
+        </button>
+
+        <div class="scanner-footer">
+            ACTIVE LIVENESS / SERVER-SIDE VERIFICATION
+        </div>
+
+    </section>
+</main>
+
+<footer>
+    <span>SURAKSHIT / IDENTITY SYSTEM</span>
+    <span>AUTHENTICATION / 02 OF 03</span>
+</footer>
+
+<script src="/face-auth.js"></script>
+</body>
+</html>

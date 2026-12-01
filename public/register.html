@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script id="vault-preload">
+try {
+    const pending = JSON.parse(
+        sessionStorage.getItem('vault-transition')
+    );
+
+    if (pending &&
+        pending.destination === location.pathname &&
+        Date.now() - pending.time < 5000 &&
+        !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        document.documentElement.classList.add('vault-preparing');
+
+        setTimeout(() => {
+            document.documentElement.classList.remove('vault-preparing');
+        }, 1500);
+    }
+} catch {}
+</script>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Create vault | Surakshit Drive</title>
+<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/landing.css">
+<link rel="stylesheet" href="/auth.css">
+<link rel="stylesheet" href="/transitions.css">
+<script defer src="/navigation.js"></script>
+</head>
+<body class="auth-page register-page">
+
+<aside class="auth-brand-panel">
+    <a class="auth-brand" href="/index.html">
+        <span class="auth-brand-icon">S</span>
+        <div>surakshit<span>.drive</span></div>
+    </a>
+
+    <div class="brand-center">
+        <div class="vault-art">
+      <div class="orbit orbit-one"></div>
+      <div class="orbit orbit-two"></div>
+      <div class="orbit orbit-three"></div>
+      <div class="crosshair horizontal"></div>
+      <div class="crosshair vertical"></div>
+      <div class="vault-core">
+        <svg viewBox="0 0 100 100" fill="none">
+          <path d="M31 43V29a19 19 0 0 1 38 0v14"
+            stroke="currentColor" stroke-width="5"
+            stroke-linecap="round"/>
+          <rect x="20" y="42" width="60" height="45"
+            rx="10" stroke="currentColor" stroke-width="4"/>
+          <circle cx="50" cy="59" r="5" fill="currentColor"/>
+          <path d="M50 64v9" stroke="currentColor"
+            stroke-width="4" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <span class="orbit-point point-one"></span>
+      <span class="orbit-point point-two"></span>
+      <span class="orbit-point point-three"></span>
+      <div class="art-tag tag-top">01 / IDENTITY</div>
+      <div class="art-tag tag-bottom">02 / ENCRYPTION</div>
+      <div class="art-caption">SURAKSHIT / VAULT SYSTEM</div>
+    </div>
+
+<div class="brand-copy">
+            <h2>Privacy starts<br>with <span>you.</span></h2>
+            <p>Your personal space for encrypted files,
+            passphrase protection and controlled sharing.</p>
+        </div>
+    </div>
+
+    <div class="auth-tech">
+        AES-256-CBC / PBKDF2 / VAULT SYSTEM
+    </div>
+</aside>
+
+<main class="auth-content">
+    <section class="auth-shell">
+        <a class="back-home" href="/index.html">← Back to home</a>
+
+<div class="auth-kicker">VAULT REGISTRATION / 02</div>
+<h1>Create your vault.</h1>
+<p class="auth-description">
+    Set up your account and enroll your face image.
+</p>
+
+<form action="/register" method="POST" id="registerForm">
+
+    <div class="auth-field">
+        <label for="username">Full name</label>
+        <input type="text" id="username" name="username"
+               placeholder="Your full name"
+               autocomplete="name" required>
+    </div>
+
+    <div class="auth-field">
+        <label for="email">Email address</label>
+        <input type="email" id="email" name="email"
+               placeholder="you@example.com"
+               autocomplete="email" required>
+    </div>
+
+
+<div class="auth-field">
+    <label for="password">Password</label>
+    <div class="password-wrap">
+        <input type="password" id="password" name="password"
+               placeholder="Enter your password"
+               autocomplete="new-password" required>
+        <button type="button" class="password-toggle"
+                onclick="togglePassword(this)">Show</button>
+    </div>
+</div>
+
+
+    <div class="camera-panel">
+        <div class="camera-heading">Face enrollment</div>
+
+        <div class="camera-view">
+            <video id="video" autoplay playsinline muted></video>
+            <div class="face-guide"></div>
+        </div>
+
+        <div class="camera-actions">
+            <button type="button" id="cameraButton"
+                    onclick="startCamera()">Enable camera</button>
+            <button type="button" id="captureButton"
+                    onclick="captureFace()" disabled>Capture</button>
+        </div>
+
+        <p class="camera-status" id="status" role="status">
+            Enable your camera to continue.
+        </p>
+    </div>
+
+    <input type="hidden" name="faceData" id="faceData">
+
+    <button class="auth-submit" type="submit">
+        Create vault →
+    </button>
+</form>
+
+<div class="auth-bottom">
+    Already registered? <a href="/login.html">Log in</a>
+</div>
+
+    </section>
+</main>
+
+<script>
+function togglePassword(button) {
+    const input = document.getElementById('password');
+    const hidden = input.type === 'password';
+    input.type = hidden ? 'text' : 'password';
+    button.textContent = hidden ? 'Hide' : 'Show';
+}
+</script>
+
+
+<script>
+const video = document.getElementById('video');
+const statusText = document.getElementById('status');
+const captureButton = document.getElementById('captureButton');
+const cameraButton = document.getElementById('cameraButton');
+const faceData = document.getElementById('faceData');
+
+async function startCamera() {
+    cameraButton.disabled = true;
+    faceData.value = '';
+
+    try {
+        const stream = await navigator.mediaDevices.getUserMedia({
+            video: true,
+            audio: false
+        });
+
+        video.srcObject = stream;
+        await video.play();
+
+        captureButton.disabled = false;
+        statusText.textContent = 'Position your face inside the guide.';
+        statusText.style.color = '#9693A6';
+
+    } catch (error) {
+        stopCamera();
+        cameraButton.disabled = false;
+        statusText.textContent = 'Camera unavailable or permission denied.';
+        statusText.style.color = '#F87171';
+    }
+}
+
+function stopCamera() {
+    video.srcObject?.getTracks().forEach(track => track.stop());
+    video.srcObject = null;
+}
+
+function captureFace() {
+    if (!video.videoWidth || !video.videoHeight) {
+        statusText.textContent = 'Camera is not ready.';
+        return;
+    }
+
+    const canvas = document.createElement('canvas');
+    canvas.width = video.videoWidth;
+    canvas.height = video.videoHeight;
+
+    canvas.getContext('2d').drawImage(video, 0, 0);
+
+    faceData.value = canvas.toDataURL('image/jpeg');
+
+    statusText.textContent = 'Image captured successfully.';
+    statusText.style.color = '#34D399';
+
+    stopCamera();
+    captureButton.disabled = true;
+    cameraButton.disabled = false;
+    cameraButton.textContent = 'Retake image';
+}
+
+document.getElementById('registerForm')
+.addEventListener('submit', event => {
+    if (!faceData.value) {
+        event.preventDefault();
+        statusText.textContent = 'Capture your image before continuing.';
+        statusText.style.color = '#F87171';
+    }
+});
+
+window.addEventListener('pagehide', stopCamera);
+</script>
+
+</body>
+</html>

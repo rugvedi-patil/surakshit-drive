@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script id="vault-preload">
+try {
+    const pending = JSON.parse(
+        sessionStorage.getItem('vault-transition')
+    );
+
+    if (pending &&
+        pending.destination === location.pathname &&
+        Date.now() - pending.time < 5000 &&
+        !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        document.documentElement.classList.add('vault-preparing');
+
+        setTimeout(() => {
+            document.documentElement.classList.remove('vault-preparing');
+        }, 1500);
+    }
+} catch {}
+</script>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Surakshit Drive — Your files. Your rules.</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="landing.css">
+<link rel="stylesheet" href="/transitions.css">
+<script defer src="/navigation.js"></script>
+</head>
+<body class="landing-page">
+
+<nav class="topbar">
+  <a class="logo" href="index.html">
+    <span class="logo-icon">S</span>
+    surakshit<span class="violet">.drive</span>
+  </a>
+  <div class="nav-actions">
+    <a href="login.html">Log in</a>
+    <a class="primary" href="register.html">Sign up ↗</a>
+  </div>
+</nav>
+
+<main class="landing-wrap">
+  <section class="hero-new">
+    <div class="hero-copy">
+      <div class="kicker">
+        <span class="pulse-dot"></span>
+        PERSONAL FILE VAULT / 01
+      </div>
+      <h1>Your files.<br>Your <em>rules.</em></h1>
+      <p class="intro">
+        An encrypted space for the things that matter.
+        Store, access and share files with passphrase
+        protection and additional identity verification.
+      </p>
+      <div class="hero-buttons">
+        <a class="primary" href="register.html">
+          Create your vault →
+        </a>
+        <a class="secondary" href="login.html">
+          Log in
+        </a>
+      </div>
+      <div class="tech-label">
+        AES-256-CBC / PBKDF2 / EXPIRING LINKS
+      </div>
+    </div>
+
+    <div class="vault-art">
+      <div class="orbit orbit-one"></div>
+      <div class="orbit orbit-two"></div>
+      <div class="orbit orbit-three"></div>
+      <div class="crosshair horizontal"></div>
+      <div class="crosshair vertical"></div>
+      <div class="vault-core">
+        <svg viewBox="0 0 100 100" fill="none">
+          <path d="M31 43V29a19 19 0 0 1 38 0v14"
+            stroke="currentColor" stroke-width="5"
+            stroke-linecap="round"/>
+          <rect x="20" y="42" width="60" height="45"
+            rx="10" stroke="currentColor" stroke-width="4"/>
+          <circle cx="50" cy="59" r="5" fill="currentColor"/>
+          <path d="M50 64v9" stroke="currentColor"
+            stroke-width="4" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <span class="orbit-point point-one"></span>
+      <span class="orbit-point point-two"></span>
+      <span class="orbit-point point-three"></span>
+      <div class="art-tag tag-top">01 / IDENTITY</div>
+      <div class="art-tag tag-bottom">02 / ENCRYPTION</div>
+      <div class="art-caption">SURAKSHIT / VAULT SYSTEM</div>
+    </div>
+  </section>
+
+  <section class="features-new">
+    <article class="feature-new">
+      <span class="feature-number">01 / IDENTITY</span>
+      <svg viewBox="0 0 24 24">
+        <path d="M8 3H5a2 2 0 0 0-2 2v3M16 3h3a2 2 0 0 1 2 2v3M3 16v3a2 2 0 0 0 2 2h3M21 16v3a2 2 0 0 1-2 2h-3M9 9h.01M15 9h.01M9 15q3 3 6 0"/>
+      </svg>
+      <h3>Identity verification</h3>
+      <p>Account authentication with an additional face verification step.</p>
+    </article>
+
+    <article class="feature-new">
+      <span class="feature-number">02 / PROTECTION</span>
+      <svg viewBox="0 0 24 24">
+        <rect x="4" y="10" width="16" height="11" rx="2"/>
+        <path d="M8 10V7a4 4 0 0 1 8 0v3M12 14v3"/>
+      </svg>
+      <h3>File encryption</h3>
+      <p>AES-256-CBC encryption with passphrase-derived keys.</p>
+    </article>
+
+    <article class="feature-new">
+      <span class="feature-number">03 / ACCESS</span>
+      <svg viewBox="0 0 24 24">
+        <rect x="9" y="2" width="6" height="12" rx="3"/>
+        <path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"/>
+      </svg>
+      <h3>Voice-enabled access</h3>
+      <p>Speak your passphrase to access files and use time-limited sharing links.</p>
+    </article>
+  </section>
+</main>
+
+<footer class="footer-new">
+  <span>© 2026 Surakshit Drive</span>
+
+  <span>Privacy by design.</span>
+</footer>
+
+</body>
+</html>

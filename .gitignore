@@ -1,0 +1,73 @@
+node_modules/
+.env
+
+backend-node/uploads/
+backend-node/uploads_encrypted/
+backend-node/faces/
+
+serviceAccountKey.json
+
+*.log
+venv/
+__pycache__/
+.env.*
+dist/
+build/
+.idea/
+.vscode/
+*.zip
+*.rar
+*.h5
+*.pt
+*.onnx
+backend-node/serviceAccountKey.json
+
+# Private credentials and local user data
+!.env.example
+backend-node/database.db
+
+
+# Private credentials
+
+# Private user data
+
+.local-backups/
+
+# Local secrets and development backups
+*.bak
+
+# Voice recognition models and biometric data
+backend-node/models/voice/
+backend-node/voice-recordings/
+backend-node/voice-templates/
+voice-lab/models/
+voice-lab/recordings/
+voice-lab/templates/
+*.wav
+*.webm
+
+# Release security exclusions
+.DS_Store
+*.db
+*.sqlite
+*.sqlite3
+*.pem
+*.key
+*.p12
+*.pfx
+*.m4a
+*.mp3
+*.backup
+**/serviceAccount*.json
+**/voice-recordings/
+**/voice-templates/
+**/recordings/
+**/templates/
+**/uploads/
+**/uploads_encrypted/
+**/faces/
+**/.local-backups/
+voice-lab/
+backend-node/prepare-voice-template.cjs
+backend-node/replace-dev-template.cjs
+backend-node/test-stored-voice.cjs

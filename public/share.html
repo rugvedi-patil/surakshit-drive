@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Surakshit Drive Download</title>
+
+    <style>
+        body {
+            background: #0f172a;
+            color: white;
+            font-family: Arial;
+            text-align: center;
+            padding-top: 100px;
+        }
+
+        .box {
+            background: #1e293b;
+            padding: 30px;
+            border-radius: 10px;
+            display: inline-block;
+            box-shadow: 0 0 20px rgba(0, 0, 0, 0.5);
+        }
+
+        button {
+            margin-top: 15px;
+            padding: 12px 25px;
+            border: none;
+            background: #3b82f6;
+            color: white;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        button:hover {
+            background: #2563eb;
+        }
+
+        .status {
+            margin-top: 20px;
+            font-size: 14px;
+        }
+    </style>
+<link rel="stylesheet" href="/transitions.css">
+</head>
+
+<body>
+
+    <div class="box">
+        <h2>🔐 Secure File Download</h2>
+
+        <p>Speak passphrase to download</p>
+
+        <button onclick="startVoice()">🎤 Speak & Download</button>
+
+        <div class="status" id="status"></div>
+    </div>
+
+    <script>
+        function startVoice() {
+
+            const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+            if (!Recognition) {
+                alert("Voice not supported ❌");
+                return;
+            }
+
+            const rec = new Recognition();
+            rec.lang = 'en-IN';
+
+            const status = document.getElementById('status');
+            status.innerText = "Listening... 🎤";
+
+            rec.start();
+
+            rec.onresult = async (e) => {
+
+                const pass = e.results[0][0].transcript
+                    .trim()
+                    .toLowerCase()
+                    .replace(/[^\w\s]/gi, '');  // remove dots, commas
+                status.innerText = "You said: " + pass;
+
+                const token = window.location.pathname.split('/').pop();
+
+                try {
+                    const res = await fetch('/share-download', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ token, passphrase: pass })
+                    });
+
+                    const contentType = res.headers.get("content-type");
+
+                    // ❌ error
+                    if (contentType && contentType.includes("application/json")) {
+                        const err = await res.json();
+                        status.innerText = err.error;
+                        return;
+                    }
+
+                    // ✅ success
+                    const blob = await res.blob();
+
+                    const url = window.URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = "shared_file";
+                    a.click();
+
+                    status.innerText = "✅ Verified & Downloaded";
+
+                } catch {
+                    status.innerText = "Error ❌";
+                }
+            };
+
+            rec.onerror = () => {
+                status.innerText = "Voice error ❌";
+            };
+        }
+    </script>
+
+</body>
+
+</html>
