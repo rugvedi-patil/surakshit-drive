@@ -7,6 +7,16 @@ encryption and time-limited file sharing.
 > Development beta — intended for research, demonstration
 > and cybersecurity portfolio purposes.
 
+## Research preprint
+
+**Beyond Password-Based Authentication: A Defense-in-Depth Architecture and Comparative Security Evaluation for Encrypted File Storage Systems**
+
+Rugvedi Milindkumar Patil (2026), Zenodo, v1.0. [DOI: 10.5281/zenodo.25058912](https://doi.org/10.5281/zenodo.25058912) (reserved; public registration not independently verified).
+
+The comparative evaluation comprises 18 studies, 3,392 security, regression and integration observations, and 10,720 performance measurements. Results are limited to the evaluated conditions; biometric accuracy, production deployment and independent replication remain open. This is a preprint, not peer-reviewed research or security certification.
+
+Original project contributors: Sahil Pandey, Lavkush Pandey, Prithvi Prasad and Rugvedi Patil; supervisor: Dr. Vaishali Ramtekkar. V2 and the comparative study were independently undertaken by Rugvedi Patil with AI assistance.
+
 ## Features
 
 - Facial identity verification
